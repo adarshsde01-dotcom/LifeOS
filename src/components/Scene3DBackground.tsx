@@ -4,9 +4,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 interface Scene3DBackgroundProps {
   theme?: 'midnight' | 'aurora' | 'slate';
+  colorMode?: 'light' | 'dark';
 }
 
-export function Scene3DBackground({ theme = 'midnight' }: Scene3DBackgroundProps) {
+export function Scene3DBackground({ theme = 'midnight', colorMode = 'dark' }: Scene3DBackgroundProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -51,8 +52,9 @@ export function Scene3DBackground({ theme = 'midnight' }: Scene3DBackgroundProps
     renderer.domElement.style.height = '100%';
     container.appendChild(renderer.domElement);
 
+    const isLight = colorMode === 'light';
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b1020, 0.032);
+    scene.fog = new THREE.FogExp2(isLight ? 0xf4f7fc : 0x0b1020, isLight ? 0.024 : 0.032);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -63,18 +65,22 @@ export function Scene3DBackground({ theme = 'midnight' }: Scene3DBackgroundProps
     camera.position.set(0, 0.4, 14);
 
     // Warm key + cool sky/ground fill + rim accent
-    const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0b1020, 0.75);
+    const hemiLight = new THREE.HemisphereLight(
+      isLight ? 0xffffff : 0x38bdf8,
+      isLight ? 0xcbd5e1 : 0x0b1020,
+      isLight ? 1.1 : 0.75
+    );
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.4);
+    const keyLight = new THREE.DirectionalLight(0xf8fafc, isLight ? 1.65 : 1.4);
     keyLight.position.set(8, 10, 9);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x8b5cf6, 4.5, 28, 1.5);
+    const rimLight = new THREE.PointLight(0x8b5cf6, isLight ? 3.2 : 4.5, 28, 1.5);
     rimLight.position.set(-7, -4, 6);
     scene.add(rimLight);
 
-    const secondaryLight = new THREE.PointLight(0x06b6d4, 3.8, 26, 1.5);
+    const secondaryLight = new THREE.PointLight(0x06b6d4, isLight ? 2.8 : 3.8, 26, 1.5);
     secondaryLight.position.set(7, 5, 5);
     scene.add(secondaryLight);
 
@@ -96,9 +102,9 @@ export function Scene3DBackground({ theme = 'midnight' }: Scene3DBackgroundProps
 
     const brushedTitanium = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x1e293b,
-        metalness: 0.88,
-        roughness: 0.24,
+        color: isLight ? 0x94a3b8 : 0x1e293b,
+        metalness: isLight ? 0.65 : 0.88,
+        roughness: isLight ? 0.28 : 0.24,
         clearcoat: 0.6,
         clearcoatRoughness: 0.2,
       })
@@ -201,7 +207,11 @@ export function Scene3DBackground({ theme = 'midnight' }: Scene3DBackgroundProps
     const starCount = 48;
     const starGeo = trackGeo(new THREE.OctahedronGeometry(0.035, 0));
     const starMat = trackMat(
-      new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
+      new THREE.MeshBasicMaterial({
+        color: isLight ? 0x64748b : 0x94a3b8,
+        transparent: true,
+        opacity: isLight ? 0.25 : 0.45,
+      })
     );
     const stars = new THREE.InstancedMesh(starGeo, starMat, starCount);
     const dummy = new THREE.Object3D();
@@ -301,7 +311,7 @@ export function Scene3DBackground({ theme = 'midnight' }: Scene3DBackgroundProps
         container.removeChild(renderer.domElement);
       }
     };
-  }, [theme]);
+  }, [colorMode, theme]);
 
   return (
     <div

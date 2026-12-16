@@ -86,15 +86,28 @@ export interface SleepLog {
   updatedAt?: unknown;
 }
 
+export type FitnessActivityType =
+  | 'walking'
+  | 'running'
+  | 'strength'
+  | 'yoga'
+  | 'cycling'
+  | 'hiit'
+  | 'sports';
+
 export interface ActivityLog {
   id: string;
   userId: string;
   date: string;
-  steps: number;
-  distanceKm: number;
-  workoutMinutes: number;
-  workoutType: string;
-  caloriesBurned: number;
+  activityType?: FitnessActivityType;
+  duration?: number;
+  details?: Record<string, unknown>;
+  // Legacy optional fields preserved for backward compatibility
+  steps?: number;
+  distanceKm?: number;
+  workoutMinutes?: number;
+  workoutType?: string;
+  caloriesBurned?: number;
   notes: string;
   createdAt?: unknown;
   updatedAt?: unknown;

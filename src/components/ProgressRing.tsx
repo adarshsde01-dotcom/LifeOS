@@ -29,7 +29,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="var(--ring-track)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -47,11 +47,11 @@ export function ProgressRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         {label !== undefined && (
-          <span className="font-mono tabular-nums text-base font-semibold text-white leading-none">
+          <span className="font-mono tabular-nums text-base font-semibold text-slate-900 dark:text-white leading-none">
             {label}
           </span>
         )}
-        {sublabel && <span className="text-[11px] text-slate-400 mt-1">{sublabel}</span>}
+        {sublabel && <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{sublabel}</span>}
       </div>
     </div>
   );

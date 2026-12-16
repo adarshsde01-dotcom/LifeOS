@@ -7,7 +7,9 @@ import {
   EyeOff,
   KeyRound,
   Mail,
+  Moon,
   ShieldCheck,
+  Sun,
   User as UserIcon,
 } from 'lucide-react';
 import {
@@ -16,10 +18,12 @@ import {
   signInWithGoogle,
   signUpWithEmail,
 } from '../lib/firebase.ts';
+import { useColorMode } from '../lib/themeContext.tsx';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 
 export function AuthGate() {
+  const { colorMode, toggleColorMode } = useColorMode();
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -118,6 +122,26 @@ export function AuthGate() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-8 z-10">
+      {/* Top-right Light/Dark switcher on Login page */}
+      <button
+        type="button"
+        onClick={toggleColorMode}
+        aria-label={colorMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#11182E]/90 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:border-violet-500/40 transition-colors"
+      >
+        {colorMode === 'dark' ? (
+          <>
+            <Sun className="w-4 h-4 text-amber-400" />
+            <span>Light Mode</span>
+          </>
+        ) : (
+          <>
+            <Moon className="w-4 h-4 text-violet-600" />
+            <span>Dark Mode</span>
+          </>
+        )}
+      </button>
+
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -125,49 +149,61 @@ export function AuthGate() {
         className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
       >
         {/* Left Brand Presentation */}
-        <div className="lg:col-span-6 flex flex-col justify-between rounded-3xl bg-[#11182E]/88 border border-white/10 p-8 sm:p-10 shadow-2xl">
+        <div className="lg:col-span-6 flex flex-col justify-between rounded-3xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 p-8 sm:p-10 shadow-xl dark:shadow-2xl">
           <div>
             <div className="flex items-center gap-3 mb-8">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-white font-display font-bold text-lg shadow-lg shadow-violet-500/20">
                 L
               </div>
-              <span className="font-display text-xl font-bold tracking-tight text-white">LIFEOS</span>
+              <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                LIFEOS
+              </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight mb-4">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-tight mb-4">
               Your Life, Measured.
             </h1>
-            <p className="text-slate-300 text-base leading-relaxed mb-8 max-w-md">
+            <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed mb-8 max-w-md">
               Track daily habits, sleep quality, walking &amp; fitness, deep study blocks, personal finances, and scheduled reminders inside one private cloud workspace.
             </p>
           </div>
 
-          <div className="space-y-4 border-t border-white/10 pt-6">
+          <div className="space-y-4 border-t border-slate-200 dark:border-white/10 pt-6">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-white">Private &amp; Cross-Device Sync</p>
-                <p className="text-xs text-slate-400">Your habits, logs, and ledger entries are strictly isolated to your account.</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">
+                  Private &amp; Cross-Device Sync
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Your habits, logs, and ledger entries are strictly isolated to your account.
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+              <ShieldCheck className="w-5 h-5 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-white">Real-Time Analytics &amp; Reminders</p>
-                <p className="text-xs text-slate-400">Pomodoro focus timer, ₹ budget tracking, and browser push notifications.</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">
+                  Real-Time Analytics &amp; Reminders
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Pomodoro focus timer, ₹ budget tracking, and browser push notifications.
+                </p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Right Authentication Card */}
-        <div className="lg:col-span-6 rounded-3xl bg-[#11182E]/92 border border-white/10 p-8 sm:p-10 shadow-2xl flex flex-col justify-center">
-          <div className="flex items-center gap-1 p-1 bg-slate-900/80 border border-white/10 rounded-xl mb-6">
+        <div className="lg:col-span-6 rounded-3xl bg-white/95 dark:bg-[#11182E]/92 border border-slate-200 dark:border-white/10 p-8 sm:p-10 shadow-xl dark:shadow-2xl flex flex-col justify-center">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 rounded-xl mb-6">
             <button
               type="button"
               onClick={() => switchMode('login')}
               className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                mode === 'login' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
+                mode === 'login'
+                  ? 'bg-violet-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Log In
@@ -176,7 +212,9 @@ export function AuthGate() {
               type="button"
               onClick={() => switchMode('signup')}
               className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                mode === 'signup' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
+                mode === 'signup'
+                  ? 'bg-violet-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Sign Up
@@ -185,32 +223,34 @@ export function AuthGate() {
               type="button"
               onClick={() => switchMode('reset')}
               className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                mode === 'reset' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
+                mode === 'reset'
+                  ? 'bg-violet-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Reset
             </button>
           </div>
 
-          <h2 className="font-display text-2xl font-semibold text-white mb-1">
+          <h2 className="font-display text-2xl font-semibold text-slate-900 dark:text-white mb-1">
             {mode === 'login' && 'Log in to your account'}
             {mode === 'signup' && 'Create your LIFEOS account'}
             {mode === 'reset' && 'Reset your password'}
           </h2>
-          <p className="text-sm text-slate-400 mb-6">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
             {mode === 'login' && 'Use your email and password or Google account to continue.'}
             {mode === 'signup' && 'Sign up with your name, email, and password to start tracking.'}
             {mode === 'reset' && 'Enter your account email and we will send a password reset link.'}
           </p>
 
           {error && (
-            <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-200">
+            <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
               {error}
             </div>
           )}
 
           {infoMessage && (
-            <div className="mb-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-200">
+            <div className="mb-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200">
               {infoMessage}
             </div>
           )}
@@ -218,7 +258,7 @@ export function AuthGate() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="auth-name">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="auth-name">
                   Full Name
                 </label>
                 <div className="relative">
@@ -231,14 +271,14 @@ export function AuthGate() {
                     placeholder="Aarav Sharma"
                     required
                     maxLength={100}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="auth-email">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="auth-email">
                 Email Address
               </label>
               <div className="relative">
@@ -251,7 +291,7 @@ export function AuthGate() {
                   placeholder="you@example.com"
                   required
                   maxLength={200}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
                 />
               </div>
             </div>
@@ -259,14 +299,14 @@ export function AuthGate() {
             {mode !== 'reset' && (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-medium text-slate-300" htmlFor="auth-password">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300" htmlFor="auth-password">
                     Password
                   </label>
                   {mode === 'login' && (
                     <button
                       type="button"
                       onClick={() => switchMode('reset')}
-                      className="text-xs text-cyan-400 hover:text-cyan-300"
+                      className="text-xs text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300"
                     >
                       Forgot password?
                     </button>
@@ -282,13 +322,13 @@ export function AuthGate() {
                     placeholder="At least 6 characters"
                     required
                     minLength={6}
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -298,7 +338,7 @@ export function AuthGate() {
 
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="auth-confirm-password">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="auth-confirm-password">
                   Confirm Password
                 </label>
                 <div className="relative">
@@ -311,7 +351,7 @@ export function AuthGate() {
                     placeholder="Re-enter your password"
                     required
                     minLength={6}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-violet-500"
                   />
                 </div>
               </div>
@@ -337,10 +377,12 @@ export function AuthGate() {
 
           <div className="relative my-5">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10" />
+              <div className="w-full border-t border-slate-200 dark:border-white/10" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-[#11182E] px-3 text-slate-400">or continue with</span>
+              <span className="bg-white dark:bg-[#11182E] px-3 text-slate-500 dark:text-slate-400">
+                or continue with
+              </span>
             </div>
           </div>
 
@@ -348,7 +390,7 @@ export function AuthGate() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-white text-sm font-medium transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-white text-sm font-medium transition-colors disabled:opacity-50"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -359,14 +401,14 @@ export function AuthGate() {
             <span>Continue with Google</span>
           </button>
 
-          <div className="mt-5 text-center text-xs text-slate-400">
+          <div className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
             {mode === 'login' ? (
               <span>
                 New to LIFEOS?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
-                  className="text-cyan-400 hover:text-cyan-300 font-medium"
+                  className="text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 font-medium"
                 >
                   Create an account
                 </button>
@@ -377,7 +419,7 @@ export function AuthGate() {
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="text-cyan-400 hover:text-cyan-300 font-medium"
+                  className="text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 font-medium"
                 >
                   Log in here
                 </button>

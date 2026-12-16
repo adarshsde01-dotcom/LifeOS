@@ -19,6 +19,7 @@ import {
   getShortDayLabel,
   isHabitDueOnDate,
 } from '../lib/dateUtils.ts';
+import { getDistanceKmFromLog, getWalkingStepsFromLog } from '../lib/fitnessUtils.js';
 import type {
   ActivityLog,
   Habit,
@@ -67,8 +68,9 @@ export function AnalyticsView({
       const studyHours = Math.round((studyMin / 60) * 10) / 10;
 
       const dayActivity = activityLogs.filter((a) => a.date === d);
-      const distanceKm = Math.round(dayActivity.reduce((acc, a) => acc + a.distanceKm, 0) * 10) / 10;
-      const steps = dayActivity.reduce((acc, a) => acc + a.steps, 0);
+      const distanceKm =
+        Math.round(dayActivity.reduce((acc, a) => acc + getDistanceKmFromLog(a), 0) * 10) / 10;
+      const steps = dayActivity.reduce((acc, a) => acc + getWalkingStepsFromLog(a), 0);
 
       const studyScore =
         profile.dailyStudyGoalHours > 0
@@ -120,18 +122,20 @@ export function AnalyticsView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Analytics</h1>
-          <p className="text-sm text-slate-400">
+          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">Analytics</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Cross-domain life telemetry computed directly from your stored logs
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#11182E] rounded-xl border border-white/10 self-start">
+        <div className="flex items-center gap-1 p-1 bg-white dark:bg-[#11182E] rounded-xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none self-start">
           <button
             type="button"
             onClick={() => setPeriod('7d')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-medium ${
-              period === '7d' ? 'bg-violet-600 text-white' : 'text-slate-400'
+              period === '7d'
+                ? 'bg-violet-600 text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             Weekly (7d)
@@ -140,7 +144,9 @@ export function AnalyticsView({
             type="button"
             onClick={() => setPeriod('30d')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-medium ${
-              period === '30d' ? 'bg-violet-600 text-white' : 'text-slate-400'
+              period === '30d'
+                ? 'bg-violet-600 text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             Monthly (30d)
@@ -150,27 +156,27 @@ export function AnalyticsView({
 
       {/* Period Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-5">
-          <p className="text-xs text-slate-400">Avg Productivity Score</p>
-          <p className="font-mono tabular-nums text-2xl font-bold text-violet-400 mt-1">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Avg Productivity Score</p>
+          <p className="font-mono tabular-nums text-2xl font-bold text-violet-600 dark:text-violet-400 mt-1">
             {summary.avgProd}%
           </p>
         </div>
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-5">
-          <p className="text-xs text-slate-400">Habit Completion Rate</p>
-          <p className="font-mono tabular-nums text-2xl font-bold text-emerald-400 mt-1">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Habit Completion Rate</p>
+          <p className="font-mono tabular-nums text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
             {summary.avgHabit}%
           </p>
         </div>
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-5">
-          <p className="text-xs text-slate-400">Total Study Hours</p>
-          <p className="font-mono tabular-nums text-2xl font-bold text-cyan-400 mt-1">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Total Study Hours</p>
+          <p className="font-mono tabular-nums text-2xl font-bold text-cyan-600 dark:text-cyan-400 mt-1">
             {summary.totalStudy}h
           </p>
         </div>
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-5">
-          <p className="text-xs text-slate-400">Walking Distance</p>
-          <p className="font-mono tabular-nums text-2xl font-bold text-pink-400 mt-1">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Cardio Distance</p>
+          <p className="font-mono tabular-nums text-2xl font-bold text-pink-600 dark:text-pink-400 mt-1">
             {summary.totalKm} km
           </p>
         </div>
@@ -178,22 +184,22 @@ export function AnalyticsView({
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
-          <h2 className="font-display text-base font-semibold text-white mb-4">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white mb-4">
             Daily Productivity &amp; Habit Rate
           </h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={dailySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="label" stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#64748B" fontSize={12} domain={[0, 100]} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: 'rgba(255,255,255,0.12)',
+                    backgroundColor: 'var(--chart-tooltip-bg)',
+                    borderColor: 'var(--chart-tooltip-border)',
                     borderRadius: '12px',
-                    color: '#F8FAFC',
+                    color: 'var(--chart-tooltip-text)',
                     fontSize: '12px',
                   }}
                 />
@@ -204,22 +210,22 @@ export function AnalyticsView({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
-          <h2 className="font-display text-base font-semibold text-white mb-4">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white mb-4">
             Sleep Trends &amp; Study Hours
           </h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={dailySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="label" stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: 'rgba(255,255,255,0.12)',
+                    backgroundColor: 'var(--chart-tooltip-bg)',
+                    borderColor: 'var(--chart-tooltip-border)',
                     borderRadius: '12px',
-                    color: '#F8FAFC',
+                    color: 'var(--chart-tooltip-text)',
                     fontSize: '12px',
                   }}
                 />
@@ -230,22 +236,22 @@ export function AnalyticsView({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
-          <h2 className="font-display text-base font-semibold text-white mb-4">
-            Walking Distance (km)
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white mb-4">
+            Cardio Distance (km)
           </h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dailySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="label" stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: 'rgba(255,255,255,0.12)',
+                    backgroundColor: 'var(--chart-tooltip-bg)',
+                    borderColor: 'var(--chart-tooltip-border)',
                     borderRadius: '12px',
-                    color: '#F8FAFC',
+                    color: 'var(--chart-tooltip-text)',
                     fontSize: '12px',
                   }}
                 />
@@ -255,28 +261,28 @@ export function AnalyticsView({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
-          <h2 className="font-display text-base font-semibold text-white mb-4">
+        <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white mb-4">
             Monthly Expenses ({profile.currency})
           </h2>
           {monthlyExpenses.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
+            <div className="h-64 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
               No expense records available yet.
             </div>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyExpenses} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                   <XAxis dataKey="month" stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                   <Tooltip
                     formatter={(val) => formatCurrency(Number(val), profile.currency)}
                     contentStyle={{
-                      backgroundColor: '#0F172A',
-                      borderColor: 'rgba(255,255,255,0.12)',
+                      backgroundColor: 'var(--chart-tooltip-bg)',
+                      borderColor: 'var(--chart-tooltip-border)',
                       borderRadius: '12px',
-                      color: '#F8FAFC',
+                      color: 'var(--chart-tooltip-text)',
                       fontSize: '12px',
                     }}
                   />

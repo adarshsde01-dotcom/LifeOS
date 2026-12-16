@@ -36,13 +36,13 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0B1020] text-slate-100 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl bg-[#11182E] border border-white/10 p-7 shadow-2xl">
-            <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+        <div className="min-h-screen bg-[#F4F7FC] dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#11182E] border border-slate-200 dark:border-white/10 p-7 shadow-xl dark:shadow-2xl">
+            <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-4">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-semibold text-white mb-2">Something interrupted LIFEOS</h1>
-            <p className="text-sm text-slate-300 leading-relaxed mb-5 break-words">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">Something interrupted LIFEOS</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5 break-words">
               {this.state.errorMessage || 'An unexpected error occurred while syncing your workspace.'}
             </p>
             <button

@@ -6,6 +6,28 @@
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Light Mode tokens */
+    --chart-grid: rgba(15, 23, 42, 0.08);
+    --chart-tooltip-bg: #FFFFFF;
+    --chart-tooltip-border: rgba(15, 23, 42, 0.12);
+    --chart-tooltip-text: #0F172A;
+    --ring-track: rgba(15, 23, 42, 0.1);
+    --scrollbar-track: rgba(226, 232, 240, 0.7);
+    --scrollbar-thumb: rgba(139, 92, 246, 0.35);
+    --scrollbar-thumb-hover: rgba(139, 92, 246, 0.6);
+  }
+
+  .dark {
+    /* Dark Mode tokens */
+    --chart-grid: rgba(255, 255, 255, 0.06);
+    --chart-tooltip-bg: #0F172A;
+    --chart-tooltip-border: rgba(255, 255, 255, 0.12);
+    --chart-tooltip-text: #F8FAFC;
+    --ring-track: rgba(255, 255, 255, 0.08);
+    --scrollbar-track: rgba(15, 23, 42, 0.4);
+    --scrollbar-thumb: rgba(139, 92, 246, 0.35);
+    --scrollbar-thumb-hover: rgba(139, 92, 246, 0.6);
   }
 
   html {
@@ -23,18 +45,18 @@
   }
 }
 
-/* Subtle custom scrollbars for dark glass surfaces */
+/* Subtle custom scrollbars adapting to Light & Dark mode */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.35);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.6);
+  background: var(--scrollbar-thumb-hover);
 }

@@ -98,21 +98,19 @@
     },
     "ActivityLog": {
       "title": "ActivityLog",
-      "description": "Walking steps, distance in km, and workout duration record.",
+      "description": "Multi-activity fitness log supporting walking, running, strength training, yoga, cycling, HIIT, and sports (plus legacy activity records).",
       "type": "object",
       "properties": {
         "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-        "steps": { "type": "number" },
-        "distanceKm": { "type": "number" },
-        "workoutMinutes": { "type": "number" },
-        "workoutType": { "type": "string", "maxLength": 80 },
-        "caloriesBurned": { "type": "number" },
-        "notes": { "type": "string", "maxLength": 300 },
+        "activityType": { "type": "string", "enum": ["walking", "running", "strength", "yoga", "cycling", "hiit", "sports"] },
+        "duration": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "details": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "date", "steps", "distanceKm", "workoutMinutes", "workoutType", "caloriesBurned", "notes", "createdAt", "updatedAt"]
+      "required": ["userId", "date", "activityType", "duration", "notes", "details", "createdAt", "updatedAt"]
     },
     "Subject": {
       "title": "Subject",

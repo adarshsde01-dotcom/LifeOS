@@ -133,22 +133,130 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
+    function isValidGpsRoute(route) {
+      return route is list
+        && route.size() <= 50
+        && (route.size() == 0 || (route[0] is string && route[0].size() <= 60));
+    }
+
+    function isValidWalkingDetails(d) {
+      return d.keys().hasAll(['steps', 'distanceKm', 'avgSpeedKmh', 'gpsEnabled', 'gpsRoute', 'gpsSummary'])
+        && d.keys().hasOnly(['steps', 'distanceKm', 'avgSpeedKmh', 'gpsEnabled', 'gpsRoute', 'gpsSummary'])
+        && d.steps is number && d.steps >= 0 && d.steps <= 200000
+        && d.distanceKm is number && d.distanceKm >= 0 && d.distanceKm <= 500
+        && d.avgSpeedKmh is number && d.avgSpeedKmh >= 0 && d.avgSpeedKmh <= 100
+        && d.gpsEnabled is bool
+        && isValidGpsRoute(d.gpsRoute)
+        && d.gpsSummary is string && d.gpsSummary.size() <= 160;
+    }
+
+    function isValidRunningDetails(d) {
+      return d.keys().hasAll(['distanceKm', 'avgPaceMinPerKm', 'avgSpeedKmh', 'steps', 'gpsEnabled', 'gpsRoute', 'gpsSummary'])
+        && d.keys().hasOnly(['distanceKm', 'avgPaceMinPerKm', 'avgSpeedKmh', 'steps', 'gpsEnabled', 'gpsRoute', 'gpsSummary'])
+        && d.distanceKm is number && d.distanceKm >= 0 && d.distanceKm <= 500
+        && d.avgPaceMinPerKm is number && d.avgPaceMinPerKm >= 0 && d.avgPaceMinPerKm <= 120
+        && d.avgSpeedKmh is number && d.avgSpeedKmh >= 0 && d.avgSpeedKmh <= 100
+        && d.steps is number && d.steps >= 0 && d.steps <= 200000
+        && d.gpsEnabled is bool
+        && isValidGpsRoute(d.gpsRoute)
+        && d.gpsSummary is string && d.gpsSummary.size() <= 160;
+    }
+
+    function isValidStrengthDetails(d) {
+      return d.keys().hasAll(['workoutName', 'muscleGroups', 'exercises', 'restDurationSec', 'totalVolumeKg'])
+        && d.keys().hasOnly(['workoutName', 'muscleGroups', 'exercises', 'restDurationSec', 'totalVolumeKg'])
+        && d.workoutName is string && d.workoutName.size() >= 1 && d.workoutName.size() <= 100
+        && d.muscleGroups is list && d.muscleGroups.size() >= 1 && d.muscleGroups.size() <= 7
+        && d.muscleGroups.hasOnly(['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Abs'])
+        && d.exercises is list && d.exercises.size() >= 1 && d.exercises.size() <= 30
+        && d.exercises[0] is map
+        && d.exercises[0].keys().hasAll(['name', 'sets'])
+        && d.exercises[0].keys().hasOnly(['name', 'sets'])
+        && d.exercises[0].name is string && d.exercises[0].name.size() >= 1 && d.exercises[0].name.size() <= 100
+        && d.exercises[0].sets is list && d.exercises[0].sets.size() >= 1 && d.exercises[0].sets.size() <= 30
+        && d.exercises[0].sets[0] is map
+        && d.exercises[0].sets[0].keys().hasAll(['weightKg', 'reps'])
+        && d.exercises[0].sets[0].keys().hasOnly(['weightKg', 'reps'])
+        && d.exercises[0].sets[0].weightKg is number && d.exercises[0].sets[0].weightKg >= 0 && d.exercises[0].sets[0].weightKg <= 2000
+        && d.exercises[0].sets[0].reps is number && d.exercises[0].sets[0].reps >= 1 && d.exercises[0].sets[0].reps <= 500
+        && d.restDurationSec is number && d.restDurationSec >= 0 && d.restDurationSec <= 600
+        && d.totalVolumeKg is number && d.totalVolumeKg >= 0 && d.totalVolumeKg <= 1000000;
+    }
+
+    function isValidYogaDetails(d) {
+      return d.keys().hasAll(['yogaType', 'difficulty', 'posesCompleted'])
+        && d.keys().hasOnly(['yogaType', 'difficulty', 'posesCompleted'])
+        && d.yogaType in ['Hatha', 'Vinyasa', 'Power Yoga', 'Meditation']
+        && d.difficulty in ['Beginner', 'Intermediate', 'Advanced']
+        && d.posesCompleted is list && d.posesCompleted.size() <= 40
+        && (d.posesCompleted.size() == 0 || (d.posesCompleted[0] is string && d.posesCompleted[0].size() >= 1 && d.posesCompleted[0].size() <= 80));
+    }
+
+    function isValidCyclingDetails(d) {
+      return d.keys().hasAll(['distanceKm', 'avgSpeedKmh', 'maxSpeedKmh', 'elevationGainM', 'gpsEnabled', 'gpsRoute', 'gpsSummary'])
+        && d.keys().hasOnly(['distanceKm', 'avgSpeedKmh', 'maxSpeedKmh', 'elevationGainM', 'gpsEnabled', 'gpsRoute', 'gpsSummary'])
+        && d.distanceKm is number && d.distanceKm >= 0 && d.distanceKm <= 1000
+        && d.avgSpeedKmh is number && d.avgSpeedKmh >= 0 && d.avgSpeedKmh <= 150
+        && d.maxSpeedKmh is number && d.maxSpeedKmh >= 0 && d.maxSpeedKmh <= 200
+        && d.elevationGainM is number && d.elevationGainM >= 0 && d.elevationGainM <= 20000
+        && d.gpsEnabled is bool
+        && isValidGpsRoute(d.gpsRoute)
+        && d.gpsSummary is string && d.gpsSummary.size() <= 160;
+    }
+
+    function isValidHiitDetails(d) {
+      return d.keys().hasAll(['workoutName', 'exercises', 'workIntervalSec', 'restIntervalSec', 'rounds', 'difficulty'])
+        && d.keys().hasOnly(['workoutName', 'exercises', 'workIntervalSec', 'restIntervalSec', 'rounds', 'difficulty'])
+        && d.workoutName is string && d.workoutName.size() >= 1 && d.workoutName.size() <= 100
+        && d.exercises is list && d.exercises.size() >= 1 && d.exercises.size() <= 30
+        && d.exercises[0] is string && d.exercises[0].size() >= 1 && d.exercises[0].size() <= 80
+        && d.workIntervalSec is number && d.workIntervalSec >= 5 && d.workIntervalSec <= 600
+        && d.restIntervalSec is number && d.restIntervalSec >= 0 && d.restIntervalSec <= 600
+        && d.rounds is number && d.rounds >= 1 && d.rounds <= 100
+        && d.difficulty in ['Beginner', 'Intermediate', 'Advanced'];
+    }
+
+    function isValidSportsDetails(d) {
+      return d.keys().hasAll(['sportType', 'intensity', 'sportStats', 'score'])
+        && d.keys().hasOnly(['sportType', 'intensity', 'sportStats', 'score'])
+        && d.sportType is string && d.sportType.size() >= 1 && d.sportType.size() <= 60
+        && d.intensity in ['Low', 'Moderate', 'High', 'Peak']
+        && d.sportStats is list && d.sportStats.size() <= 12
+        && (d.sportStats.size() == 0 || (
+          d.sportStats[0] is map
+          && d.sportStats[0].keys().hasAll(['label', 'value'])
+          && d.sportStats[0].keys().hasOnly(['label', 'value'])
+          && d.sportStats[0].label is string && d.sportStats[0].label.size() >= 1 && d.sportStats[0].label.size() <= 50
+          && d.sportStats[0].value is string && d.sportStats[0].value.size() <= 60
+        ))
+        && d.score is string && d.score.size() <= 80;
+    }
+
+    function isValidActivityDetails(d, activityType) {
+      return (activityType == 'walking' && isValidWalkingDetails(d))
+        || (activityType == 'running' && isValidRunningDetails(d))
+        || (activityType == 'strength' && isValidStrengthDetails(d))
+        || (activityType == 'yoga' && isValidYogaDetails(d))
+        || (activityType == 'cycling' && isValidCyclingDetails(d))
+        || (activityType == 'hiit' && isValidHiitDetails(d))
+        || (activityType == 'sports' && isValidSportsDetails(d));
+    }
+
     function isValidActivityLog(data, userId) {
       return data.keys().hasAll([
-        'userId', 'date', 'steps', 'distanceKm', 'workoutMinutes', 'workoutType', 'caloriesBurned', 'notes', 'createdAt', 'updatedAt'
+        'userId', 'date', 'activityType', 'duration', 'notes', 'details', 'createdAt', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'userId', 'date', 'steps', 'distanceKm', 'workoutMinutes', 'workoutType', 'caloriesBurned', 'notes', 'createdAt', 'updatedAt'
+        'userId', 'date', 'activityType', 'duration', 'notes', 'details', 'createdAt', 'updatedAt'
       ])
       && data.userId == userId
       && isValidId(data.userId)
       && isValidDateStr(data.date)
-      && data.steps is number && data.steps >= 0 && data.steps <= 200000
-      && data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 500
-      && data.workoutMinutes is number && data.workoutMinutes >= 0 && data.workoutMinutes <= 1440
-      && data.workoutType is string && data.workoutType.size() <= 80
-      && data.caloriesBurned is number && data.caloriesBurned >= 0 && data.caloriesBurned <= 20000
-      && data.notes is string && data.notes.size() <= 300
+      && data.activityType in ['walking', 'running', 'strength', 'yoga', 'cycling', 'hiit', 'sports']
+      && data.duration is number && data.duration >= 0 && data.duration <= 1440
+      && data.notes is string && data.notes.size() <= 500
+      && data.details is map
+      && isValidActivityDetails(data.details, data.activityType)
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }
@@ -337,7 +445,9 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'date', 'steps', 'distanceKm', 'workoutMinutes', 'workoutType', 'caloriesBurned', 'notes', 'updatedAt'
+            'date', 'activityType', 'duration', 'notes', 'details',
+            'steps', 'distanceKm', 'workoutMinutes', 'workoutType', 'caloriesBurned',
+            'updatedAt'
           ]);
         allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
       }

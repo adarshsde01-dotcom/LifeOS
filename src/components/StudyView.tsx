@@ -223,9 +223,9 @@ export function StudyView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Study &amp; Focus</h1>
-          <p className="text-sm text-slate-400">
-            Today: <span className="font-mono tabular-nums text-violet-300">{formatMinutesAsHours(todayMinutes)}</span>{' '}
+          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">Study &amp; Focus</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Today: <span className="font-mono tabular-nums text-violet-600 dark:text-violet-300">{formatMinutesAsHours(todayMinutes)}</span>{' '}
             of {studyGoalHours}h daily target
           </p>
         </div>
@@ -234,10 +234,10 @@ export function StudyView({
       {/* Timer + Subject Management */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Focus / Pomodoro Timer */}
-        <div className="lg:col-span-6 rounded-2xl bg-[#11182E]/88 border border-white/10 p-6 flex flex-col justify-between">
+        <div className="lg:col-span-6 rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-3 mb-5">
-              <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-xl border border-white/10">
+              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => {
@@ -247,7 +247,9 @@ export function StudyView({
                     setSecondsLeft(FOCUS_SEC);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                    timerMode === 'pomodoro' ? 'bg-violet-600 text-white' : 'text-slate-400'
+                    timerMode === 'pomodoro'
+                      ? 'bg-violet-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   Pomodoro 25/5
@@ -260,13 +262,15 @@ export function StudyView({
                     setElapsedSec(0);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                    timerMode === 'timer' ? 'bg-cyan-600 text-white' : 'text-slate-400'
+                    timerMode === 'timer'
+                      ? 'bg-cyan-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   Free Timer
                 </button>
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {timerMode === 'pomodoro'
                   ? pomodoroPhase === 'focus'
                     ? 'Focus Block'
@@ -276,11 +280,11 @@ export function StudyView({
             </div>
 
             <div className="mb-5">
-              <label className="block text-xs text-slate-400 mb-1.5">Active Subject</label>
+              <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1.5">Active Subject</label>
               <select
                 value={activeSubject?.id || ''}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-sm text-slate-900 dark:text-white"
               >
                 {subjects.length === 0 ? (
                   <option value="">Create a subject first</option>
@@ -294,11 +298,11 @@ export function StudyView({
               </select>
             </div>
 
-            <div className="py-6 text-center rounded-2xl bg-slate-950/60 border border-white/10 mb-5">
-              <p className="font-mono tabular-nums text-5xl sm:text-6xl font-bold tracking-tight text-white">
+            <div className="py-6 text-center rounded-2xl bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 mb-5">
+              <p className="font-mono tabular-nums text-5xl sm:text-6xl font-bold tracking-tight text-slate-900 dark:text-white">
                 {timerMode === 'pomodoro' ? formatTimer(secondsLeft) : formatTimer(elapsedSec)}
               </p>
-              <p className="text-xs text-slate-400 mt-2">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
                 {activeSubject ? activeSubject.name : 'Select or add a subject'}
               </p>
             </div>
@@ -319,7 +323,7 @@ export function StudyView({
               type="button"
               disabled={!activeSubject}
               onClick={handleStopAndSaveTimer}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-600/30 text-sm font-medium disabled:opacity-40"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 dark:bg-emerald-600/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-500/25 dark:hover:bg-emerald-600/30 text-sm font-medium disabled:opacity-40"
             >
               <Square className="w-4 h-4" />
               Stop &amp; Save
@@ -333,7 +337,7 @@ export function StudyView({
                 setSecondsLeft(FOCUS_SEC);
                 setElapsedSec(0);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-transparent text-slate-700 dark:text-slate-300 text-sm"
             >
               <RotateCcw className="w-4 h-4" />
               Reset
@@ -345,14 +349,14 @@ export function StudyView({
         <div className="lg:col-span-6 space-y-6">
           <form
             onSubmit={handleAddSubject}
-            className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6 space-y-3"
+            className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6 space-y-3"
           >
-            <h2 className="font-display text-lg font-semibold text-white">Subjects</h2>
+            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Subjects</h2>
             <div className="flex flex-wrap gap-2">
               {subjects.map((sub) => (
                 <div
                   key={sub.id}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-200"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs text-slate-700 dark:text-slate-200"
                 >
                   <span
                     className="w-2 h-2 rounded-full"
@@ -363,7 +367,7 @@ export function StudyView({
                     type="button"
                     onClick={() => onDeleteSubject(sub.id)}
                     aria-label={`Remove ${sub.name}`}
-                    className="text-slate-500 hover:text-rose-300"
+                    className="text-slate-400 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-300"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -377,12 +381,12 @@ export function StudyView({
                 onChange={(e) => setNewSubjectName(e.target.value)}
                 placeholder="Add new subject"
                 maxLength={80}
-                className="sm:col-span-6 px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white"
+                className="sm:col-span-6 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-sm text-slate-900 dark:text-white"
               />
               <select
                 value={newSubjectColor}
                 onChange={(e) => setNewSubjectColor(e.target.value as AccentColor)}
-                className="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white"
+                className="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-sm text-slate-900 dark:text-white"
               >
                 <option value="violet">Violet</option>
                 <option value="cyan">Cyan</option>
@@ -402,28 +406,28 @@ export function StudyView({
 
           <form
             onSubmit={handleManualLog}
-            className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6 space-y-3"
+            className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6 space-y-3"
           >
-            <h2 className="font-display text-lg font-semibold text-white">Log Study Session Manually</h2>
+            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Log Study Session Manually</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Date</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Date</label>
                 <input
                   type="date"
                   value={manualDate}
                   onChange={(e) => setManualDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm font-mono tabular-nums text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-sm font-mono tabular-nums text-slate-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Duration (minutes)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Duration (minutes)</label>
                 <input
                   type="number"
                   min={1}
                   max={1440}
                   value={manualMinutes}
                   onChange={(e) => setManualMinutes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm font-mono tabular-nums text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-sm font-mono tabular-nums text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -433,12 +437,12 @@ export function StudyView({
               onChange={(e) => setManualNotes(e.target.value)}
               placeholder="Topic covered or chapter notes"
               maxLength={300}
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white"
+              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-sm text-slate-900 dark:text-white"
             />
             <button
               type="submit"
               disabled={!activeSubject}
-              className="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-medium disabled:opacity-40"
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-transparent text-slate-800 dark:text-white text-sm font-medium disabled:opacity-40"
             >
               Record Study Session
             </button>
@@ -448,15 +452,17 @@ export function StudyView({
 
       {/* Analytics Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
+        <div className="lg:col-span-7 rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-lg font-semibold text-white">Study Hours Report</h2>
-            <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-xl border border-white/10">
+            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Study Hours Report</h2>
+            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => setReportRange('weekly')}
                 className={`px-3 py-1 rounded-lg text-xs font-medium ${
-                  reportRange === 'weekly' ? 'bg-violet-600 text-white' : 'text-slate-400'
+                  reportRange === 'weekly'
+                    ? 'bg-violet-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 Weekly
@@ -465,7 +471,9 @@ export function StudyView({
                 type="button"
                 onClick={() => setReportRange('monthly')}
                 className={`px-3 py-1 rounded-lg text-xs font-medium ${
-                  reportRange === 'monthly' ? 'bg-violet-600 text-white' : 'text-slate-400'
+                  reportRange === 'monthly'
+                    ? 'bg-violet-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 Monthly
@@ -475,15 +483,15 @@ export function StudyView({
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={studyReportChart} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="label" stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: 'rgba(255,255,255,0.12)',
+                    backgroundColor: 'var(--chart-tooltip-bg)',
+                    borderColor: 'var(--chart-tooltip-border)',
                     borderRadius: '12px',
-                    color: '#F8FAFC',
+                    color: 'var(--chart-tooltip-text)',
                     fontSize: '12px',
                   }}
                 />
@@ -493,11 +501,11 @@ export function StudyView({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
-          <h2 className="font-display text-lg font-semibold text-white mb-4">Subject Breakdown</h2>
+        <div className="lg:col-span-5 rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
+          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-4">Subject Breakdown</h2>
           {subjectBreakdown.length === 0 ? (
-            <div className="py-16 text-center text-sm text-slate-400">
-              <BookOpen className="w-6 h-6 mx-auto mb-2 text-violet-400 opacity-60" />
+            <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
+              <BookOpen className="w-6 h-6 mx-auto mb-2 text-violet-500 dark:text-violet-400 opacity-60" />
               Complete a study block to visualize subject distribution.
             </div>
           ) : (
@@ -520,10 +528,10 @@ export function StudyView({
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0F172A',
-                      borderColor: 'rgba(255,255,255,0.12)',
+                      backgroundColor: 'var(--chart-tooltip-bg)',
+                      borderColor: 'var(--chart-tooltip-border)',
                       borderRadius: '12px',
-                      color: '#F8FAFC',
+                      color: 'var(--chart-tooltip-text)',
                       fontSize: '12px',
                     }}
                   />
@@ -535,29 +543,29 @@ export function StudyView({
       </div>
 
       {/* Session Log */}
-      <div className="rounded-2xl bg-[#11182E]/88 border border-white/10 p-6">
-        <h2 className="font-display text-lg font-semibold text-white mb-4">Recorded Study Sessions</h2>
+      <div className="rounded-2xl bg-white/90 dark:bg-[#11182E]/88 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-6">
+        <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-4">Recorded Study Sessions</h2>
         {studySessions.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">No study sessions logged yet.</p>
+          <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">No study sessions logged yet.</p>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-slate-200/70 dark:divide-white/5">
             {studySessions.slice(0, 15).map((s) => (
               <div key={s.id} className="py-3 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{s.subjectName}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{s.subjectName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {s.date} · {s.mode} {s.notes ? `· ${s.notes}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono tabular-nums text-sm font-semibold text-cyan-400">
+                  <span className="font-mono tabular-nums text-sm font-semibold text-cyan-600 dark:text-cyan-400">
                     {s.durationMinutes}m
                   </span>
                   <button
                     type="button"
                     onClick={() => onDeleteSession(s.id)}
                     aria-label="Delete study session"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/10"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-500/10"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

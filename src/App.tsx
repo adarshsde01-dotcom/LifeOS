@@ -6,7 +6,7 @@ import { AnalyticsView } from './components/AnalyticsView.tsx';
 import { AuthGate } from './components/AuthGate.tsx';
 import { DashboardView } from './components/DashboardView.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
-import { FitnessView } from './components/FitnessView.tsx';
+import { FitnessView } from './components/FitnessView.jsx';
 import { HabitsView } from './components/HabitsView.tsx';
 import { LayoutShell } from './components/LayoutShell.tsx';
 import { MoneyView } from './components/MoneyView.tsx';
@@ -18,7 +18,12 @@ import { StudyView } from './components/StudyView.tsx';
 import { getNextRecurrenceDate, getTodayDateStr } from './lib/dateUtils.ts';
 import { auth, logOutUser, testFirestoreConnection } from './lib/firebase.ts';
 import {
-  createActivityLog,
+  createMultiActivityLog,
+  deleteMultiActivityLog,
+  updateMultiActivityLog,
+} from './lib/fitnessService.js';
+import { ColorModeProvider, useColorMode } from './lib/themeContext.tsx';
+import {
   createHabit,
   createReminder,
   createSleepLog,
@@ -27,7 +32,6 @@ import {
   createTransaction,
   ensureUserWorkspace,
   loadAllUserData,
-  removeActivityLog,
   removeHabit,
   removeReminder,
   removeSleepLog,
@@ -78,6 +82,7 @@ function playSoftChime() {
 }
 
 function LifeOSApp() {
+  const { colorMode } = useColorMode();
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
@@ -334,27 +339,27 @@ function LifeOSApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#0B1020] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F4F7FC] dark:bg-[#0B1020] flex items-center justify-center">
         <div className="text-center space-y-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 mx-auto animate-spin" />
-          <p className="text-sm text-slate-400">Initializing LIFEOS...</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Initializing LIFEOS...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0B1020] text-slate-100 relative overflow-x-hidden">
-      <Scene3DBackground theme={profile?.theme || 'midnight'} />
+    <div className="min-h-screen bg-[#F4F7FC] dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 relative overflow-x-hidden">
+      <Scene3DBackground theme={profile?.theme || 'midnight'} colorMode={colorMode} />
 
       {!user ? (
         <AuthGate />
       ) : dataLoading || !profile || !notifPrefs ? (
         <div className="relative z-10 min-h-screen flex items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-2xl bg-[#11182E]/90 border border-white/10 p-8 text-center space-y-3">
+          <div className="w-full max-w-md rounded-2xl bg-white/90 dark:bg-[#11182E]/90 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none p-8 text-center space-y-3">
             {loadError ? (
               <>
-                <p className="text-sm text-rose-300">{loadError}</p>
+                <p className="text-sm text-rose-600 dark:text-rose-300">{loadError}</p>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
@@ -366,8 +371,12 @@ function LifeOSApp() {
             ) : (
               <>
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 mx-auto" />
-                <p className="font-display text-lg font-semibold text-white">Syncing your LIFEOS workspace</p>
-                <p className="text-xs text-slate-400">Loading habits, sleep logs, study blocks, and finances...</p>
+                <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+                  Syncing your LIFEOS workspace
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Loading habits, sleep logs, study blocks, and finances...
+                </p>
               </>
             )}
           </div>
@@ -455,16 +464,22 @@ function LifeOSApp() {
                 <FitnessView
                   activityLogs={activityLogs}
                   stepGoal={profile.dailyStepGoal}
-                  onUpdateStepGoal={async (steps) => {
+                  onUpdateStepGoal={async (steps: number) => {
                     await updateUserProfile(user.uid, { dailyStepGoal: steps });
                     setProfile((prev) => (prev ? { ...prev, dailyStepGoal: steps } : prev));
                   }}
-                  onCreateActivityLog={async (input) => {
-                    const created = await createActivityLog(user.uid, input);
+                  onCreateActivityLog={async (input: Record<string, unknown>) => {
+                    const created = (await createMultiActivityLog(user.uid, input)) as ActivityLog;
                     setActivityLogs((prev) => [created, ...prev]);
                   }}
-                  onDeleteActivityLog={async (id) => {
-                    await removeActivityLog(user.uid, id);
+                  onUpdateActivityLog={async (id: string, input: Record<string, unknown>) => {
+                    const updated = (await updateMultiActivityLog(user.uid, id, input)) as ActivityLog;
+                    setActivityLogs((prev) =>
+                      prev.map((a) => (a.id === id ? updated : a))
+                    );
+                  }}
+                  onDeleteActivityLog={async (id: string) => {
+                    await deleteMultiActivityLog(user.uid, id);
                     setActivityLogs((prev) => prev.filter((a) => a.id !== id));
                   }}
                 />
@@ -589,19 +604,19 @@ function LifeOSApp() {
 
       {/* Live In-App Notification Toast */}
       {toastAlert && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 max-w-sm w-full rounded-2xl bg-[#131C38] border border-cyan-500/40 p-4 shadow-2xl flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 shrink-0">
+        <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 max-w-sm w-full rounded-2xl bg-white dark:bg-[#131C38] border border-cyan-500/40 p-4 shadow-2xl flex items-start gap-3">
+          <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 shrink-0">
             <Bell className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-white truncate">{toastAlert.title}</p>
-            <p className="text-xs text-slate-300 mt-0.5">{toastAlert.description}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{toastAlert.title}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{toastAlert.description}</p>
           </div>
           <button
             type="button"
             onClick={() => setToastAlert(null)}
             aria-label="Dismiss toast"
-            className="p-1 text-slate-400 hover:text-white shrink-0"
+            className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -614,7 +629,9 @@ function LifeOSApp() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <LifeOSApp />
+      <ColorModeProvider>
+        <LifeOSApp />
+      </ColorModeProvider>
     </ErrorBoundary>
   );
 }

@@ -15,8 +15,18 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        var mode = localStorage.getItem('lifeos_color_mode');
+        if (mode === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-[#0B1020] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-100">
+  <body class="bg-[#F4F7FC] text-slate-900 dark:bg-[#0B1020] dark:text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-100 transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
