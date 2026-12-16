@@ -1,0 +1,6 @@
+{
+  "name": "LIFEOS – Your Life, Measured.",
+  "description": "A comprehensive personal life management platform to track habits, sleep, fitness, study hours, finances, and scheduled reminders.",
+  "requestFramePermissions": ["notifications"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
