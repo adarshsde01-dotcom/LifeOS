@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Download, KeyRound, LogOut, Moon, Save, Sun } from 'lucide-react';
-import { changeUserPassword } from '../lib/firebase.ts';
+import { changeUserPassword } from '../lib/firebase.js';
 import { useColorMode } from '../lib/themeContext.tsx';
 import type {
   CurrencyCode,

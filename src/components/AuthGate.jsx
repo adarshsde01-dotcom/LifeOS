@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -17,31 +18,33 @@ import {
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
-} from '../lib/firebase.ts';
+} from '../lib/firebase.js';
+import { ROUTES } from '../lib/routes.js';
 import { useColorMode } from '../lib/themeContext.tsx';
-
-type AuthMode = 'login' | 'signup' | 'reset';
 
 export function AuthGate() {
   const { colorMode, toggleColorMode } = useColorMode();
-  const [mode, setMode] = useState<AuthMode>('login');
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [error, setError] = useState(null);
+  const [infoMessage, setInfoMessage] = useState(null);
 
-  const switchMode = (nextMode: AuthMode) => {
+  const switchMode = (nextMode) => {
     setMode(nextMode);
     setError(null);
     setInfoMessage(null);
   };
 
-  const formatAuthError = (err: unknown): string => {
-    const code = (err as { code?: string })?.code || '';
+  const formatAuthError = (err) => {
+    const code = err?.code || '';
     if (code === 'auth/operation-not-allowed') {
       return 'Email/Password sign-in is not enabled yet in Firebase Console (Authentication → Sign-in method → Email/Password). Enable it there or sign in immediately with Google below.';
     }
@@ -53,7 +56,7 @@ export function AuthGate() {
       return 'Invalid email or password. Double-check your credentials or reset your password.';
     }
     if (code === 'auth/email-already-in-use') {
-      return 'An account with this email already exists. Switch to Log In instead.';
+      return 'An account with this email already exists. Log in to verify or access your account.';
     }
     if (code === 'auth/weak-password') {
       return 'Please choose a password with at least 6 characters.';
@@ -64,7 +67,7 @@ export function AuthGate() {
     return err instanceof Error ? err.message : 'Authentication failed. Please try again.';
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setInfoMessage(null);
@@ -93,9 +96,23 @@ export function AuthGate() {
     setLoading(true);
     try {
       if (mode === 'login') {
-        await signInWithEmail(email, password);
+        const cred = await signInWithEmail(email, password);
+        if (!cred.user.emailVerified) {
+          navigate(ROUTES.VERIFY_EMAIL, {
+            replace: true,
+            state: { from: location.state?.from },
+          });
+        }
       } else if (mode === 'signup') {
-        await signUpWithEmail(name, email, password);
+        const result = await signUpWithEmail(name, email, password);
+        navigate(ROUTES.VERIFY_EMAIL, {
+          replace: true,
+          state: {
+            from: location.state?.from,
+            verificationSent: result.verificationSent,
+            verificationError: result.verificationError,
+          },
+        });
       } else {
         await resetUserPassword(email);
         setInfoMessage('Password reset instructions have been sent to your email.');
@@ -239,7 +256,7 @@ export function AuthGate() {
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
             {mode === 'login' && 'Use your email and password or Google account to continue.'}
-            {mode === 'signup' && 'Sign up with your name, email, and password to start tracking.'}
+            {mode === 'signup' && 'Sign up with your name, email, and password. Email verification is required.'}
             {mode === 'reset' && 'Enter your account email and we will send a password reset link.'}
           </p>
 

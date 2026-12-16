@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
+  VERIFY_EMAIL: '/verify-email',
   DASHBOARD: '/dashboard',
   HABITS: '/habits',
   SLEEP: '/sleep',

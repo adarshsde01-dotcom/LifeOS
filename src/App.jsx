@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Bell, X } from 'lucide-react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnalyticsView } from './components/AnalyticsView.tsx';
-import { AuthGate } from './components/AuthGate.tsx';
+import { AuthGate } from './components/AuthGate.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { FitnessView } from './components/FitnessView.jsx';
@@ -12,13 +12,19 @@ import { HabitsView } from './components/HabitsView.tsx';
 import { LayoutShell } from './components/LayoutShell.jsx';
 import { MoneyView } from './components/MoneyView.tsx';
 import { RemindersView } from './components/RemindersView.tsx';
-import { ProtectedRoute, PublicOnlyRoute, RouteLoadingScreen } from './components/RouteGuards.jsx';
+import {
+  ProtectedRoute,
+  PublicOnlyRoute,
+  RouteLoadingScreen,
+  VerificationRoute,
+} from './components/RouteGuards.jsx';
 import { Scene3DBackground } from './components/Scene3DBackground.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
 import { SleepView } from './components/SleepView.tsx';
 import { StudyView } from './components/StudyView.tsx';
+import { VerifyEmailView } from './components/VerifyEmailView.jsx';
 import { getNextRecurrenceDate, getTodayDateStr } from './lib/dateUtils.ts';
-import { auth, logOutUser, testFirestoreConnection } from './lib/firebase.ts';
+import { auth, isUserVerified, logOutUser, testFirestoreConnection } from './lib/firebase.js';
 import {
   createMultiActivityLog,
   deleteMultiActivityLog,
@@ -139,6 +145,7 @@ function LifeOSApp() {
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState(null);
+  const [emailVerified, setEmailVerified] = useState(false);
   const [dataLoading, setDataLoading] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
@@ -161,6 +168,8 @@ function LifeOSApp() {
   );
   const swRegRef = useRef(null);
 
+  const isVerifiedUser = Boolean(user && emailVerified);
+
   // Boot connection probe & Service Worker registration
   useEffect(() => {
     testFirestoreConnection();
@@ -180,6 +189,7 @@ function LifeOSApp() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       setUser(fbUser);
+      setEmailVerified(isUserVerified(fbUser));
       setAuthReady(true);
       if (!fbUser) {
         setProfile(null);
@@ -197,9 +207,9 @@ function LifeOSApp() {
     return unsub;
   }, []);
 
-  // Load workspace on sign-in without altering current route URL
+  // Load workspace on verified sign-in without altering current route URL
   useEffect(() => {
-    if (!authReady || !user) return;
+    if (!authReady || !user || !isVerifiedUser) return;
     let cancelled = false;
 
     const hydrate = async () => {
@@ -236,7 +246,7 @@ function LifeOSApp() {
     return () => {
       cancelled = true;
     };
-  }, [authReady, user]);
+  }, [authReady, isVerifiedUser, user]);
 
   const dispatchNotification = useCallback(
     (title, description, kind, reminderId = 'system') => {
@@ -277,7 +287,7 @@ function LifeOSApp() {
 
   // Reminder Scheduler Loop (checks due reminders every 30 seconds while active)
   useEffect(() => {
-    if (!user || reminders.length === 0) return;
+    if (!isVerifiedUser || !user || reminders.length === 0) return;
 
     const checkDue = () => {
       const now = new Date();
@@ -390,8 +400,17 @@ function LifeOSApp() {
     URL.revokeObjectURL(url);
   };
 
+  const handleVerifiedComplete = useCallback((reloadedUser) => {
+    const activeUser = reloadedUser || auth.currentUser;
+    if (activeUser) {
+      setUser(activeUser);
+      setEmailVerified(Boolean(activeUser.emailVerified));
+    }
+  }, []);
+
   const handleLogout = async () => {
     await logOutUser();
+    setEmailVerified(false);
     navigate(ROUTES.LOGIN, { replace: true, state: null });
   };
 
@@ -410,21 +429,45 @@ function LifeOSApp() {
       <Routes>
         <Route
           path={ROUTES.HOME}
-          element={<Navigate to={user ? ROUTES.DASHBOARD : ROUTES.LOGIN} replace />}
+          element={
+            <Navigate
+              to={
+                user
+                  ? isVerifiedUser
+                    ? ROUTES.DASHBOARD
+                    : ROUTES.VERIFY_EMAIL
+                  : ROUTES.LOGIN
+              }
+              replace
+            />
+          }
         />
 
         <Route
           path={ROUTES.LOGIN}
           element={
-            <PublicOnlyRoute authReady={authReady} user={user}>
+            <PublicOnlyRoute authReady={authReady} user={user} isVerified={isVerifiedUser}>
               <AuthGate />
             </PublicOnlyRoute>
           }
         />
 
         <Route
+          path={ROUTES.VERIFY_EMAIL}
           element={
-            <ProtectedRoute authReady={authReady} user={user}>
+            <VerificationRoute authReady={authReady} user={user} isVerified={isVerifiedUser}>
+              <VerifyEmailView
+                user={user}
+                onVerifiedComplete={handleVerifiedComplete}
+                onLogout={handleLogout}
+              />
+            </VerificationRoute>
+          }
+        />
+
+        <Route
+          element={
+            <ProtectedRoute authReady={authReady} user={user} isVerified={isVerifiedUser}>
               <WorkspaceShell
                 dataLoading={dataLoading}
                 loadError={loadError}
@@ -665,10 +708,21 @@ function LifeOSApp() {
           />
         </Route>
 
-        {/* Invalid routes redirect cleanly based on auth state */}
+        {/* Invalid routes redirect cleanly based on auth + verification state */}
         <Route
           path="*"
-          element={<Navigate to={user ? ROUTES.DASHBOARD : ROUTES.LOGIN} replace />}
+          element={
+            <Navigate
+              to={
+                user
+                  ? isVerifiedUser
+                    ? ROUTES.DASHBOARD
+                    : ROUTES.VERIFY_EMAIL
+                  : ROUTES.LOGIN
+              }
+              replace
+            />
+          }
         />
       </Routes>
 

@@ -13,7 +13,7 @@ import {
   serverTimestamp,
   writeBatch,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from './firebase.ts';
+import { db, handleFirestoreError, OperationType } from './firebase.js';
 import { getTodayDateStr } from './dateUtils.ts';
 import type {
   ActivityLog,
