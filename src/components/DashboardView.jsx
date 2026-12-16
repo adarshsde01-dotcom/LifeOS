@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Activity,
   ArrowUpRight,
@@ -39,31 +40,7 @@ import {
   normalizeActivityLog,
   roundTo,
 } from '../lib/fitnessUtils.js';
-import type {
-  ActivityLog,
-  Habit,
-  HabitLog,
-  NavSection,
-  Reminder,
-  SleepLog,
-  StudySession,
-  Transaction,
-  UserProfile,
-} from '../types/lifeos.ts';
-
-interface DashboardViewProps {
-  profile: UserProfile;
-  habits: Habit[];
-  habitLogs: HabitLog[];
-  sleepLogs: SleepLog[];
-  activityLogs: ActivityLog[];
-  studySessions: StudySession[];
-  transactions: Transaction[];
-  reminders: Reminder[];
-  onNavigate: (section: NavSection) => void;
-  onToggleHabitToday: (habit: Habit) => void;
-  onCompleteReminder: (reminder: Reminder) => void;
-}
+import { getRoutePathForSection } from '../lib/routes.js';
 
 export function DashboardView({
   profile,
@@ -77,8 +54,18 @@ export function DashboardView({
   onNavigate,
   onToggleHabitToday,
   onCompleteReminder,
-}: DashboardViewProps) {
+}) {
+  const navigate = useNavigate();
   const today = getTodayDateStr();
+
+  const handleNavigate = (section) => {
+    if (onNavigate) {
+      onNavigate(section);
+    } else {
+      navigate(getRoutePathForSection(section));
+    }
+  };
+
   const nowDisplay = useMemo(() => {
     const d = new Date();
     return d.toLocaleDateString('en-US', {
@@ -143,7 +130,7 @@ export function DashboardView({
 
   // Daily completion composite score (real metrics only)
   const dailyCompletionPct = useMemo(() => {
-    const components: number[] = [];
+    const components = [];
     if (dueHabitsToday.length > 0) {
       components.push(habitPct);
     }
@@ -195,7 +182,7 @@ export function DashboardView({
           ? Math.min(100, Math.round((daySteps / profile.dailyStepGoal) * 100))
           : 0;
 
-      const score = Math.round((habitScore * 0.5) + (studyScore * 0.3) + (stepScore * 0.2));
+      const score = Math.round(habitScore * 0.5 + studyScore * 0.3 + stepScore * 0.2);
 
       return {
         day: getShortDayLabel(d),
@@ -216,7 +203,7 @@ export function DashboardView({
   );
 
   const recentActivities = useMemo(() => {
-    const items: Array<{ id: string; title: string; meta: string; sortKey: string; section: NavSection }> = [];
+    const items = [];
     habitLogs
       .filter((l) => l.completed)
       .slice(0, 4)
@@ -253,7 +240,7 @@ export function DashboardView({
     activityLogs.slice(0, 3).forEach((a) => {
       const norm = normalizeActivityLog(a);
       const typeLabel = norm
-        ? ACTIVITY_CONFIGS[norm.activityType as keyof typeof ACTIVITY_CONFIGS]?.shortLabel || 'Fitness'
+        ? ACTIVITY_CONFIGS[norm.activityType]?.shortLabel || 'Fitness'
         : 'Fitness';
       items.push({
         id: `ac_${a.id}`,
@@ -302,7 +289,7 @@ export function DashboardView({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigate('habits')}
+            onClick={() => handleNavigate('habits')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -310,7 +297,7 @@ export function DashboardView({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('money')}
+            onClick={() => handleNavigate('money')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-xs font-medium transition-colors whitespace-nowrap"
           >
             <IndianRupee className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -318,7 +305,7 @@ export function DashboardView({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('study')}
+            onClick={() => handleNavigate('study')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-xs font-medium transition-colors whitespace-nowrap"
           >
             <BookOpen className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
@@ -326,7 +313,7 @@ export function DashboardView({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('reminders')}
+            onClick={() => handleNavigate('reminders')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-xs font-medium transition-colors whitespace-nowrap"
           >
             <Bell className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -339,7 +326,7 @@ export function DashboardView({
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <button
           type="button"
-          onClick={() => onNavigate('habits')}
+          onClick={() => handleNavigate('habits')}
           className="text-left rounded-2xl bg-white/90 dark:bg-[#11182E]/86 border border-slate-200 dark:border-white/10 hover:border-violet-500/40 shadow-sm dark:shadow-none p-5 transition-colors"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-3">
@@ -359,7 +346,7 @@ export function DashboardView({
 
         <button
           type="button"
-          onClick={() => onNavigate('sleep')}
+          onClick={() => handleNavigate('sleep')}
           className="text-left rounded-2xl bg-white/90 dark:bg-[#11182E]/86 border border-slate-200 dark:border-white/10 hover:border-cyan-500/40 shadow-sm dark:shadow-none p-5 transition-colors"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-3">
@@ -381,7 +368,7 @@ export function DashboardView({
 
         <button
           type="button"
-          onClick={() => onNavigate('fitness')}
+          onClick={() => handleNavigate('fitness')}
           className="text-left rounded-2xl bg-white/90 dark:bg-[#11182E]/86 border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 shadow-sm dark:shadow-none p-5 transition-colors"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-3">
@@ -403,7 +390,7 @@ export function DashboardView({
 
         <button
           type="button"
-          onClick={() => onNavigate('money')}
+          onClick={() => handleNavigate('money')}
           className="text-left rounded-2xl bg-white/90 dark:bg-[#11182E]/86 border border-slate-200 dark:border-white/10 hover:border-pink-500/40 shadow-sm dark:shadow-none p-5 transition-colors"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-3">
@@ -437,7 +424,7 @@ export function DashboardView({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('analytics')}
+              onClick={() => handleNavigate('analytics')}
               className="inline-flex items-center gap-1 text-xs font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 whitespace-nowrap"
             >
               Full Analytics
@@ -498,7 +485,7 @@ export function DashboardView({
                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">No habits scheduled for today.</p>
                 <button
                   type="button"
-                  onClick={() => onNavigate('habits')}
+                  onClick={() => handleNavigate('habits')}
                   className="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-medium"
                 >
                   Create Habit
@@ -544,7 +531,7 @@ export function DashboardView({
             <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Upcoming Reminders</h2>
             <button
               type="button"
-              onClick={() => onNavigate('reminders')}
+              onClick={() => handleNavigate('reminders')}
               className="text-xs font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300"
             >
               Manage all
@@ -589,7 +576,7 @@ export function DashboardView({
                 <button
                   key={act.id}
                   type="button"
-                  onClick={() => onNavigate(act.section)}
+                  onClick={() => handleNavigate(act.section)}
                   className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors rounded-lg px-1"
                 >
                   <div className="min-w-0">

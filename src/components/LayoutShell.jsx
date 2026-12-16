@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
@@ -15,89 +16,89 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import {
+  MOBILE_DOCK_ROUTES,
+  ROUTES,
+  SECTION_ROUTES,
+  getSectionByPathname,
+} from '../lib/routes.js';
 import { useColorMode } from '../lib/themeContext.tsx';
-import type { InAppNotification, NavSection, UserProfile } from '../types/lifeos.ts';
 
-interface LayoutShellProps {
-  activeSection: NavSection;
-  onSelectSection: (section: NavSection) => void;
-  profile: UserProfile;
-  notifications: InAppNotification[];
-  onMarkAllRead: () => void;
-  onClearNotification: (id: string) => void;
-  onLogout: () => void;
-  children: ReactNode;
-}
-
-const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: typeof LayoutDashboard }> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'habits', label: 'Habits', icon: CheckSquare },
-  { id: 'sleep', label: 'Sleep', icon: Moon },
-  { id: 'fitness', label: 'Walking & Fitness', icon: Activity },
-  { id: 'study', label: 'Study', icon: BookOpen },
-  { id: 'money', label: 'Money Tracker', icon: IndianRupee },
-  { id: 'reminders', label: 'Reminders', icon: Bell },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
+const SECTION_ICONS = {
+  dashboard: LayoutDashboard,
+  habits: CheckSquare,
+  sleep: Moon,
+  fitness: Activity,
+  study: BookOpen,
+  money: IndianRupee,
+  reminders: Bell,
+  analytics: BarChart3,
+  settings: Settings,
+};
 
 export function LayoutShell({
-  activeSection,
-  onSelectSection,
   profile,
   notifications,
   onMarkAllRead,
   onClearNotification,
   onLogout,
   children,
-}: LayoutShellProps) {
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const { colorMode, toggleColorMode } = useColorMode();
+  const location = useLocation();
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setNotifOpen(false);
+  }, [location.pathname]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const activeItem = NAV_ITEMS.find((item) => item.id === activeSection) || NAV_ITEMS[0];
-
-  const handleNavClick = (id: NavSection) => {
-    onSelectSection(id);
-    setMobileMenuOpen(false);
-  };
+  const activeItem = getSectionByPathname(location.pathname);
 
   return (
     <div className="relative z-10 min-h-screen flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white/92 dark:bg-[#0D1326]/92 border-r border-slate-200 dark:border-white/10 min-h-screen sticky top-0 h-screen">
-        <div className="px-6 py-6 flex items-center gap-3 border-b border-slate-200 dark:border-white/10">
+        <Link
+          to={ROUTES.DASHBOARD}
+          className="px-6 py-6 flex items-center gap-3 border-b border-slate-200 dark:border-white/10 hover:opacity-90 transition-opacity"
+        >
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-white font-display font-bold text-base shadow-lg shadow-violet-500/20">
             L
           </div>
           <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             LIFEOS
           </span>
-        </div>
+        </Link>
 
         <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeSection === item.id;
+          {SECTION_ROUTES.map((item) => {
+            const Icon = SECTION_ICONS[item.id] || LayoutDashboard;
             return (
-              <button
+              <NavLink
                 key={item.id}
-                type="button"
-                onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-gradient-to-r from-violet-600/15 to-cyan-500/10 dark:from-violet-600/25 dark:to-cyan-500/15 text-violet-950 dark:text-white border border-violet-500/35'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent'
-                }`}
+                to={item.path}
+                className={({ isActive }) =>
+                  `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-gradient-to-r from-violet-600/15 to-cyan-500/10 dark:from-violet-600/25 dark:to-cyan-500/15 text-violet-950 dark:text-white border border-violet-500/35'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent'
+                  }`
+                }
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-violet-600 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                />
-                <span className="truncate">{item.label}</span>
-              </button>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-violet-600 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
             );
           })}
         </nav>
@@ -135,7 +136,12 @@ export function LayoutShell({
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">LIFEOS</span>
+              <Link
+                to={ROUTES.DASHBOARD}
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hidden sm:inline transition-colors"
+              >
+                LIFEOS
+              </Link>
               <span className="text-slate-300 dark:text-slate-600 hidden sm:inline" aria-hidden="true">
                 /
               </span>
@@ -181,13 +187,12 @@ export function LayoutShell({
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => handleNavClick('settings')}
+            <Link
+              to={ROUTES.SETTINGS}
               className="px-3.5 py-2 rounded-xl bg-violet-600/12 dark:bg-violet-600/20 border border-violet-500/30 dark:border-violet-500/35 text-xs font-medium text-violet-800 dark:text-violet-100 hover:bg-violet-600/20 dark:hover:bg-violet-600/30 transition-colors whitespace-nowrap shrink-0"
             >
               {profile.name.split(' ')[0]}
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -267,7 +272,7 @@ export function LayoutShell({
 
         {/* Main Viewport */}
         <main className="flex-1 px-4 sm:px-8 py-6 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
-          {children}
+          {children || <Outlet />}
         </main>
       </div>
 
@@ -281,7 +286,13 @@ export function LayoutShell({
           />
           <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-[#0D1326] border-r border-slate-200 dark:border-white/10 h-full flex flex-col p-4 z-10">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10 mb-4">
-              <span className="font-display text-lg font-bold text-slate-900 dark:text-white">LIFEOS</span>
+              <Link
+                to={ROUTES.DASHBOARD}
+                onClick={() => setMobileMenuOpen(false)}
+                className="font-display text-lg font-bold text-slate-900 dark:text-white"
+              >
+                LIFEOS
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -291,24 +302,25 @@ export function LayoutShell({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 space-y-1 overflow-y-auto">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = activeSection === item.id;
+            <nav className="flex-1 space-y-1 overflow-y-auto" aria-label="Mobile navigation">
+              {SECTION_ROUTES.map((item) => {
+                const Icon = SECTION_ICONS[item.id] || LayoutDashboard;
                 return (
-                  <button
+                  <NavLink
                     key={item.id}
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
-                      active
-                        ? 'bg-violet-600/15 dark:bg-violet-600/25 text-violet-950 dark:text-white border border-violet-500/35'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
-                    }`}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
+                        isActive
+                          ? 'bg-violet-600/15 dark:bg-violet-600/25 text-violet-950 dark:text-white border border-violet-500/35'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent'
+                      }`
+                    }
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.label}</span>
-                  </button>
+                  </NavLink>
                 );
               })}
             </nav>
@@ -329,29 +341,21 @@ export function LayoutShell({
         aria-label="Quick mobile navigation"
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0D1326]/95 border-t border-slate-200 dark:border-white/10 px-2 py-1.5 flex items-center justify-around"
       >
-        {(
-          [
-            { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-            { id: 'habits', label: 'Habits', icon: CheckSquare },
-            { id: 'study', label: 'Study', icon: BookOpen },
-            { id: 'money', label: 'Money', icon: IndianRupee },
-            { id: 'reminders', label: 'Alerts', icon: Bell },
-          ] as Array<{ id: NavSection; label: string; icon: typeof LayoutDashboard }>
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = activeSection === tab.id;
+        {MOBILE_DOCK_ROUTES.map((tab) => {
+          const Icon = SECTION_ICONS[tab.id] || LayoutDashboard;
           return (
-            <button
+            <NavLink
               key={tab.id}
-              type="button"
-              onClick={() => handleNavClick(tab.id)}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium ${
-                active ? 'text-violet-600 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'
-              }`}
+              to={tab.path}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium ${
+                  isActive ? 'text-violet-600 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'
+                }`
+              }
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
-            </button>
+            </NavLink>
           );
         })}
       </nav>
